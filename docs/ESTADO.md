@@ -6,6 +6,14 @@ Cliente novo com servidor antigo: a tela de entrada local funciona. O restante d
 
 Documentos, comentários e o aviso do pacote foram reescritos sem referências a outros aplicativos; dois documentos de evidência foram apagados. O patch Android perdeu a regra de exceção do proxy que só servia às imagens do login removido; `git apply --check` passa numa cópia limpa do upstream fixado (compilação do APK não refeita; vale no próximo APK).
 
+
+## 29/11/2026 — servidor reiniciado, Android 0.4.14, computador 0.3.8 e release pública
+
+- Servidor de produção reiniciado: `/api/meta` sem campos do login externo; rotas antigas não respondem.
+- Android 0.4.13 publicado por engano a partir da base antiga (sem a detecção de fone). O `build-android.sh` só aplicava o patch no primeiro clone; agora recusa compilar se a base não corresponde ao `android/roda.patch` atual. Base sincronizada e **0.4.14** publicado (versionCode 299327120, mesmo certificado), com `RodaAudioDevices` e sem a regra de proxy antiga. Teste do túnel Android passou; não testado num celular real.
+- Computador **0.3.8** (Windows e Linux) gerado sem a ponte do login externo. **Não foi publicado no atualizador dos amigos**, só na release do GitHub.
+- Repositório público `NatanVP/taverna-ao-vivo` (commit único, sem histórico) e release `v0.3.8` com instalador Windows, pacote Linux, APK e SHA-256.
+
 ## 28/11/2026 — voz craquelando: investigação, ajuda, perfis e fone no Android
 
 Branch `voz-ajuda-fone`. Investigação medida em `docs/funcionalidades/voz-craquelando.md` (causas confirmadas e suspeitas; reproduzir com `node test/measure-voice-path.mjs`). Corrigido: com o volume do microfone acima de 100% a voz enviada estourava (18% de distorção medidos) e um grito logo após voz baixa nivelada estourava na recepção; os dois worklets ganharam teto de pico. Volumes recebidos extremos (400% + 300%) ainda podem estourar.
