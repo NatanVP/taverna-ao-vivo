@@ -5,7 +5,7 @@ Unicode true
 Var UpdateMode
 Var WaitPid
 Name "Roda"
-OutFile "../../dist/Roda-0.3.7-Windows-Instalador.exe"
+OutFile "../../dist/Roda-0.3.8-Windows-Instalador.exe"
 InstallDir "$LOCALAPPDATA\Programs\Roda"
 InstallDirRegKey HKCU "Software\Roda" "InstallDir"
 RequestExecutionLevel user
@@ -59,7 +59,7 @@ Section "Roda" SecRoda
   CreateDirectory "$SMPROGRAMS\Roda"
   CreateShortcut "$SMPROGRAMS\Roda\Roda.lnk" "$INSTDIR\Roda.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Roda" "DisplayName" "Roda"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Roda" "DisplayVersion" "0.3.7"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Roda" "DisplayVersion" "0.3.8"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Roda" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
 SectionEnd
 Section "Conexão privada (Tailscale oficial)" SecNetwork

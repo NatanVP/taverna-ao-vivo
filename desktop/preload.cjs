@@ -27,7 +27,7 @@ if (location.protocol === 'http:' || location.protocol === 'https:') contextBrid
 if (location.protocol === 'http:' || location.protocol === 'https:') contextBridge.exposeInMainWorld('rodaMedia', {
   linuxAudio: process.platform === 'linux',
   screenAudioMode: process.platform === 'win32' ? 'exclude-roda' : '',
-  version: '0.3.7',
+  version: '0.3.8',
   startSystemAudio: () => ipcRenderer.invoke('roda:loopback-start'),
   stopSystemAudio: id => ipcRenderer.invoke('roda:loopback-stop', id),
   onPickSource: handler => {

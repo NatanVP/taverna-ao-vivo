@@ -1,6 +1,6 @@
 {
   "name": "roda-privada",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "private": true,
   "description": "Chat e chamadas para um pequeno grupo privado",
   "type": "module",

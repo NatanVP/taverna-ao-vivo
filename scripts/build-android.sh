@@ -17,6 +17,9 @@ if [[ ! -d "$source_dir/.git" ]]; then
   git -C "$source_dir" apply "$project/android/roda.patch"
 fi
 [[ "$(git -C "$source_dir" rev-parse HEAD)" == "$revision" ]] || { echo 'Revisão da base Android divergente.' >&2; exit 1; }
+# A pasta só recebe o patch no primeiro clone: recuse compilar se ela não estiver exatamente com o android/roda.patch atual
+# (a 0.4.13 saiu de uma pasta antiga, sem a detecção de fone).
+git -C "$source_dir" apply --check -R "$project/android/roda.patch" 2>/dev/null || { echo 'A base Android não corresponde ao android/roda.patch atual. Reaplique o patch (veja docs/APLICATIVOS.md, Compilação) antes de compilar.' >&2; exit 1; }
 cd "$source_dir"
 if [[ ! -s android/libs/libtailscale.aar ]]; then
   make build-unstripped-aar
