@@ -1,0 +1,44 @@
+import { chromium, expect } from '@playwright/test';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createRoda } from '../server/index.js';
+const dataDir=mkdtempSync(join(tmpdir(),'roda-call-features-'));
+const server=await createRoda({dataDir}),origin=await server.listen(0);
+const browser=await chromium.launch({headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--auto-select-desktop-capture-source=Entire screen','--enable-usermedia-screen-capturing']});
+const report={checks:[]};const errors=[];
+try{
+ const aContext=await browser.newContext({permissions:['microphone','camera'],acceptDownloads:true}),bContext=await browser.newContext({permissions:['microphone','camera']});
+ const headers={Origin:origin,'X-Roda-Request':'1'};
+ const register=(c,username,invite)=>c.request.post(origin+'/api/register',{headers,data:{username,name:username,password:'senha-8!',invite}});
+ expect((await register(aContext,'alice',readFileSync(join(dataDir,'primeiro-convite.txt'),'utf8').trim())).status()).toBe(201);
+ const invite=await(await aContext.request.post(origin+'/api/invites',{headers,data:{}})).json();
+ expect((await register(bContext,'bruno',invite.invite)).status()).toBe(201);
+ const a=await aContext.newPage(),b=await bContext.newPage();
+ for(const p of [a,b]){p.on('pageerror',e=>{errors.push(e.message);console.log('PAGE ERROR',e.message);});await p.goto(origin);await p.locator('#voices button').first().click();await expect(p.locator('#call-controls')).toBeVisible();}
+ await a.locator('#camera-toggle').click();await expect(b.locator('video')).toBeVisible({timeout:15000});
+ await a.locator('#call-more').click();await a.locator('#call-settings').click();
+ await a.locator('[name=inputVolume]').fill('75');await a.locator('#modal .settings-nav').getByRole('button',{name:'Câmera',exact:true}).click();await a.locator('[name=height]').selectOption('720');await a.locator('[name=fps]').selectOption('60');
+ await a.locator('[name=background]').selectOption('blur');
+ await a.getByRole('button',{name:'Prévia da câmera',exact:true}).click();
+ await expect(a.locator('.camera-preview')).toBeVisible({timeout:30000});
+ await expect.poll(()=>a.locator('.camera-preview').evaluate(v=>v.videoWidth),{timeout:10000}).toBeGreaterThan(0);
+ await expect.poll(()=>a.evaluate(()=>{const m=JSON.parse(localStorage.getItem('roda-media'));return [m.height,m.fps,m.inputVolume,m.background].join();})).toBe('720,60,75,blur');await a.locator('#close-modal').click();await expect(a.locator('#modal')).not.toBeVisible();
+ report.checks.push('Fundo segmentado localmente em worker, prévia e troca de qualidade durante a chamada');
+ await a.locator('#call-more').click();await a.locator('#call-participants').click();await a.getByRole('button',{name:'bruno',exact:true}).click();await a.getByLabel('Silenciar esta pessoa para mim').check();await a.locator('#close-modal').click();
+ const prefs=await a.evaluate(()=>JSON.parse(localStorage.getItem('roda-listening')));expect(Object.values(prefs).some(v=>v.muted)).toBe(true);
+ report.checks.push('Volume e silenciamento por participante persistidos localmente');
+ await a.locator('#deafen-toggle').click();await expect(a.locator('#mic-toggle')).toHaveAttribute('aria-pressed','false');await a.locator('#deafen-toggle').click();await expect(a.locator('#mic-toggle')).toHaveAttribute('aria-pressed','true');
+ report.checks.push('Desativar áudio também silencia o microfone e restaura o estado anterior');
+ await a.locator('#call-more').click();await a.locator('#call-recording').click();await a.getByRole('button',{name:'Iniciar gravação',exact:true}).click();await expect(a.locator('#call-recording')).toHaveText('Parar e salvar gravação');
+ await expect(b.locator('.tile-caption:visible').filter({hasText:'gravando'})).toHaveCount(1);
+ await expect.poll(()=>a.locator('#videos video').evaluateAll(v=>v.some(x=>x.currentTime>1))).toBe(true);
+ await a.waitForTimeout(1800);
+ const download=a.waitForEvent('download');await a.locator('#call-more').click();await a.locator('#call-recording').click();const file=await download;expect(file.suggestedFilename()).toMatch(/\.webm$/);
+ await expect(a.locator('#call-recording')).toHaveText('Gravar');report.checks.push('Gravação local WebM com indicador remoto e download');
+ await a.locator('#screen-toggle').click();await a.locator('#call-more').click();await expect(a.locator('#change-screen')).toBeVisible();await a.locator('#change-screen').click();await expect(b.locator('.tile-caption').filter({hasText:'· tela'})).toHaveCount(1,{timeout:15000});
+ report.checks.push('Troca da fonte compartilhada com a câmera simultânea');
+ await a.locator('#call-more').click();await a.locator('#call-statistics').click();await expect(a.locator('.call-stats')).toContainText('video');await a.locator('#close-modal').click();
+ await a.locator('#leave-call').click();await b.locator('#leave-call').click();
+ expect(errors).toEqual([]);writeFileSync('artifacts/call-features-report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
+}finally{await browser.close();await server.close();rmSync(dataDir,{recursive:true,force:true});}

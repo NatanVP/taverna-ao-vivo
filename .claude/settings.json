@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test)",
+      "Bash(npm run test:*)",
+      "Bash(node test/*)",
+      "Bash(node --test *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./data/android-signing/**)",
+      "Read(./data/update-keys/**)",
+      "Edit(./data/**)",
+      "Edit(./desktop/update-public.pem)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/skill-gate.py\"", "timeout": 10 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-gate.py\"", "timeout": 200, "statusMessage": "Roda: rodando npm test antes de concluir" }
+        ]
+      }
+    ]
+  }
+}

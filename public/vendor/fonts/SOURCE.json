@@ -1,0 +1,11 @@
+{
+  "source": "npm @fontsource/cinzel@5.3.0 e @fontsource/alegreya-sans@5.3.0 via cdn.jsdelivr.net, baixados em 2026-10-20",
+  "license": "SIL Open Font License 1.1 (LICENSE-*.txt)",
+  "sha256": {
+    "alegreya-sans-latin-400-italic.woff2": "5dd7c3e61cb1b6539d2c51ae3bea8898b60dd45cad07dcfbcd82dad4602747f1",
+    "alegreya-sans-latin-400-normal.woff2": "b2a5a35a2563a2f9bf9fb91939fc6ea6c115e9811cda5c4a37d02f623c7c4dbe",
+    "alegreya-sans-latin-700-normal.woff2": "5acd19a588614d23e52b741a21dd8555178ab4932c3195c6d8fb4b296f84acae",
+    "cinzel-latin-400-normal.woff2": "b873cdd90d6bd9ca4793c805b4175abfae00b3611ee8afccf63067133dcf1217",
+    "cinzel-latin-700-normal.woff2": "8efa224fe70fef188a39c095e218b81fd31061809f2752537e33a9ec7b9c2263"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "generator": "scripts/gerar-emojis.mjs",
+  "maxEmojiVersion": 15,
+  "skinToneVariants": "omitidas",
+  "sources": [
+    {
+      "url": "https://unicode.org/Public/emoji/15.1/emoji-test.txt",
+      "sha256": "d876ee249aa28eaa76cfa6dfaa702847a8d13b062aa488d465d0395ee8137ed9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/46.0.0/cldr-json/cldr-annotations-full/annotations/pt/annotations.json",
+      "sha256": "08103beaa9826074dfff8943f126855fc8a71555a8527e98e2c7b1b5b6407a18"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/46.0.0/cldr-json/cldr-annotations-derived-full/annotationsDerived/pt/annotations.json",
+      "sha256": "ab1549c5a18648886e51538789b0489c5c83176d96624aff07c602529ad4f1be"
+    }
+  ],
+  "license": "Unicode License v3 (dados Unicode e CLDR)"
+}

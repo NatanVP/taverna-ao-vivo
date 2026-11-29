@@ -1,0 +1,32 @@
+{
+  "name": "roda-privada",
+  "version": "0.3.7",
+  "private": true,
+  "description": "Chat e chamadas para um pequeno grupo privado",
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "test": "node --test test/*.test.js",
+    "desktop": "electron .",
+    "pack:linux": "electron-packager . Roda --platform=linux --arch=x64 --out=dist --overwrite --ignore='^/(\\.|data|test|docs|dist|server|scripts|artifacts|android|tools|README.md|graphify-out|RELATORIO.*\\.md|iniciar-servidor.*|abrir-roda\\.sh)'",
+    "pack:windows": "electron-packager . Roda --platform=win32 --arch=x64 --out=dist --overwrite --ignore='^/(\\.|data|test|docs|dist|server|scripts|artifacts|android|tools|README.md|graphify-out|RELATORIO.*\\.md|iniciar-servidor.*|abrir-roda\\.sh)'",
+    "test:browser": "node test/browser.mjs",
+    "test:desktop": "node test/desktop.mjs",
+    "test:six": "node test/six-peers.mjs",
+    "test:calls": "node test/call-features.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "ws": "8.22.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.0",
+    "@mediapipe/tasks-vision": "1.1.0",
+    "@playwright/test": "1.64.0",
+    "electron": "44.7.0"
+  }
+}

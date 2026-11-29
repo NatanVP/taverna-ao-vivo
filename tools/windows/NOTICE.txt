@@ -1,0 +1,9 @@
+Roda 0.3.0 — aplicativo privado do grupo.
+
+Este instalador prepara o Roda e oferece a instalação do cliente Tailscale oficial, baixado de pkgs.tailscale.com. A primeira conexão exige a conta individual autorizada na rede do grupo. Nenhuma senha, chave da VPN ou conta do administrador é incluída.
+
+Tailscale é um produto de Tailscale Inc. O Roda não é um aplicativo oficial da Tailscale. O componente oficial permanece separado e sua licença e termos próprios se aplicam: https://tailscale.com/terms
+
+Electron e Chromium: avisos de terceiros em LICENSE e LICENSES.chromium.html no diretório instalado.
+
+Ao desinstalar o Roda, o Tailscale e os dados de login do usuário são preservados.

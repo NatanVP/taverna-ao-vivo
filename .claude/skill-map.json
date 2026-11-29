@@ -1,0 +1,70 @@
+{
+  "_doc": "Lido por .claude/hooks/skill-gate.py. Cada regra casa caminhos relativos à raiz do Roda (regex) e diz quais skills e testes valem ao editar ali. Atualize junto com a seção 'Skills por área' do CLAUDE.md.",
+  "rules": [
+    {
+      "id": "server-security",
+      "match": "^server/index\\.js$",
+      "area": "servidor: contas, sessões, CSRF, WebSocket, uploads",
+      "skills": ["superpowers:test-driven-development", "differential-review:differential-review", "sharp-edges:sharp-edges", "insecure-defaults:audit (se mexer em .env/padrões)"],
+      "tests": ["npm test", "npm run test:browser (se a API usada pela interface mudou)"]
+    },
+    {
+      "id": "server-parsers",
+      "match": "^server/(image-format|soundboard|android-updates|windows-updates|music)\\.js$",
+      "area": "validadores de formato e metadados (GIF/PNG/WAV, catálogos de atualização, links do YouTube)",
+      "skills": ["superpowers:test-driven-development", "property-based-testing:property-based-testing", "differential-review:differential-review"],
+      "tests": ["npm test", "node test/check-sound-library.mjs (soundboard)"]
+    },
+    {
+      "id": "media",
+      "match": "^public/(call|call-[a-z-]+|noise-filter|background-worker|[a-z-]+-worklet|android-call)\\.js$",
+      "area": "mídia: WebRTC, microfone, câmera, tela, filtros, gravação, ponte Android",
+      "skills": ["superpowers:test-driven-development", "superpowers:systematic-debugging (em bug)", "context7 (WebRTC, Web Audio, MediaPipe)"],
+      "tests": ["npm test", "npm run test:calls", "npm run test:six (se mexer em peers/negociação)", "node test/android-call-bridge.mjs", "node test/check-denoise*.mjs / check-compressor.mjs / check-call-updates.mjs conforme a área"]
+    },
+    {
+      "id": "ui",
+      "match": "^public/(app|index\\.html|style\\.css|layout-controls|panel-resize|chat-resize|people-drawer|participant-menu|soundboard|music)",
+      "area": "interface: chat, perfil, configurações, layout, painéis",
+      "skills": ["superpowers:test-driven-development", "frontend-design", "webapp-testing ou agent-browser (ver a tela de verdade em 390 px e 1440 px)"],
+      "tests": ["npm test", "npm run test:browser", "node test/check-message-render.mjs", "node test/check-*.mjs da área (chat-position, chat-resize, panel-resize, participant-menu, mobile-fullscreen, sound-*)"]
+    },
+    {
+      "id": "desktop",
+      "match": "^desktop/",
+      "area": "Electron: isolamento, IPC, permissões de mídia, áudio Linux, atualizador Windows",
+      "skills": ["superpowers:test-driven-development", "differential-review:differential-review", "sharp-edges:sharp-edges", "context7 (Electron)"],
+      "tests": ["npm test", "npm run test:desktop (exige sessão gráfica)", "node test/check-sounds-login.mjs", "node test/check-desktop-received-image.mjs"]
+    },
+    {
+      "id": "release",
+      "match": "^(scripts/|tools/windows/|android/)",
+      "area": "build e publicação (APK, instalador Windows, assinatura)",
+      "skills": ["differential-review:differential-review", "supply-chain-risk-auditor"],
+      "tests": ["npm test", "bash scripts/test-android-tunnel.sh (túnel Android)"],
+      "warning": "Publicar versão entrega código aos amigos: só com pedido explícito."
+    },
+    {
+      "id": "deps",
+      "match": "^package(-lock)?\\.json$",
+      "area": "dependências npm",
+      "skills": ["supply-chain-risk-auditor:supply-chain-risk-auditor"],
+      "tests": ["npm test", "npm audit", "node --test test/version.test.js (se mudou a versão)"]
+    },
+    {
+      "id": "tests",
+      "match": "^test/",
+      "area": "testes",
+      "skills": ["mutation-testing:mutation-testing ou trailmark:genotoxic (se a dúvida for se o teste pega bug de verdade)"],
+      "tests": ["rodar o próprio teste alterado e confirmar que ele falha sem a correção"]
+    },
+    {
+      "id": "vendor",
+      "match": "^public/vendor/",
+      "area": "bibliotecas de terceiros (MediaPipe, RNNoise, DeepFilterNet)",
+      "skills": ["supply-chain-risk-auditor:supply-chain-risk-auditor"],
+      "tests": ["npm run test:calls", "node test/check-denoise.mjs"],
+      "warning": "Atualize SOURCE.json/manifest.json com origem e hash."
+    }
+  ]
+}

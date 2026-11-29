@@ -1,0 +1,27 @@
+{
+  "packages": {
+    "@sapphi-red/web-noise-suppressor": {
+      "version": "0.4.1",
+      "integrity": "sha512-hy2GnF079+zi4n9BZUf+GGIQ1IofApAk6rgGMyMQ3soHfz/GKu1pcCsmePyIHVvUuv1LrFudw9BmmBqoOKay5w=="
+    },
+    "@workadventure/noise-suppression": {
+      "version": "0.2.0",
+      "integrity": "sha512-lNHmmOiMnWaLWK6hKBsYi/dC/L7lFspYMitWAhk2SXS7QFgHtizeT+4hTDvFDd3MHW+cvSb+Y4nhtQs7xQ5hrw=="
+    }
+  },
+  "sha256": {
+    "NOTICE.md": "25e372488f04a80eead65631c4c474c2e23b5d45156f14eb0d50a24c7c9683cb",
+    "deepfilter/LICENSE-DeepFilterNet-MIT": "24e6bb09c928af8d8e56268082f87413247ce36b39dd5d33add2f9893968065e",
+    "deepfilter/LICENSE-wrapper": "8799c8bada86a11bbe34ece32c6bc4b3ea352b881911f79466537188a322cfa8",
+    "deepfilter/assets/deepfilternet/DeepFilterNet3_onnx.tar.gz": "c94d91f70911001c946e0fabb4aa9adc37045f45a03b56008cb0c8244cb63616",
+    "deepfilter/assets/deepfilternet/df_bg.wasm": "8ebf2b217b80fc128505b993c8d7d7d892df5a845ab7a2516fed74b76e7fe708",
+    "deepfilter/assets/deepfilternet-worklet-processor.js": "e91ddfeb95288e1359d61c1828c39e46474e06c8bbb4789bcd7da32c4593bb52",
+    "deepfilter/deepfilternet.js": "15cd594b524ad214dce371f6f3a4ae4955ff2176f50cf4aaf5e4ca0a1091a60e",
+    "rnnoise/LICENSE-RNNoise": "45d37ca1cdb278c088e1aa85e0e65ca3a534ed86a28dcc96ca16810248a61d35",
+    "rnnoise/LICENSE-wrapper": "d91a727fcf7115e66c14fd7430b920baaa2c49f9908d0df473e7d971affcf21a",
+    "rnnoise/index.js": "e2386fac75bf8556a70381d09f5066c4436f2c410c1eee4b2adb7144d6cc4b3a",
+    "rnnoise/rnnoise.wasm": "8b60a2ab88fdae2d1a9f940249d0eb072f28ba8e796f7304347b4e07839c8853",
+    "rnnoise/rnnoise_simd.wasm": "378fd17c294db15ee4e818ba5ef072242a21c8ad7445b483f7f46d7dc4f2c253",
+    "rnnoise/worklet.js": "a16098641840feedcc1a3779a5e3aa4495a8938a74934a1caceeb680f1fcc674"
+  }
+}

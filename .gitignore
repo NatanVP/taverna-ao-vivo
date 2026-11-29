@@ -1,0 +1,10 @@
+node_modules/
+data/
+dist/
+artifacts/
+.env
+*.log
+
+android/vendor/
+tools/windows/uninstall-files.nsh
+.superpowers/

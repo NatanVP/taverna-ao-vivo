@@ -1,0 +1,42 @@
+import {desktopTestArgs,verifyDesktopGuard} from './desktop-test-args.mjs';
+import { _electron as electron, expect } from '@playwright/test';
+import { createRoda } from '../server/index.js';
+import { mkdtempSync,readFileSync,rmSync,mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+const dataDir=mkdtempSync(join(tmpdir(),'roda-desktop-test-'));const userData=mkdtempSync(join(tmpdir(),'roda-electron-test-'));
+const server=await createRoda({dataDir});const origin=await server.listen(0);let app;
+try{
+  app=await electron.launch({executablePath:process.env.RODA_TEST_PACKAGED ? 'dist/Roda-linux-x64/Roda' : 'node_modules/electron/dist/electron',args:desktopTestArgs([...(process.env.RODA_TEST_PACKAGED ? [] : [process.cwd()]),`--user-data-dir=${userData}`,'--use-fake-device-for-media-stream'])});await verifyDesktopGuard(app);
+  const page=await app.firstWindow();await expect(page.locator('#server')).toBeVisible();await page.locator('#server').fill(origin);await page.locator('#enter').click();await expect(page.locator('#auth-form')).toBeVisible();
+  await page.locator('[name="username"]').fill('desktop_teste');await page.locator('[name="name"]').fill('Desktop · teste');await page.locator('[name="password"]').fill('Uma senha desktop bem longa!');await page.locator('[name="invite"]').fill(readFileSync(join(dataDir,'primeiro-convite.txt'),'utf8').trim());await page.locator('#auth-submit').click();await expect(page.locator('#app')).toBeVisible();await expect(page.locator('#connection')).toHaveText('● Conectado');
+  const isolation=await app.evaluate(({BrowserWindow})=>{const p=BrowserWindow.getAllWindows()[0].webContents.getLastWebPreferences();return {sandbox:p.sandbox,contextIsolation:p.contextIsolation,nodeIntegration:p.nodeIntegration,webSecurity:p.webSecurity};});
+  expect(isolation).toEqual({sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true});expect(await page.evaluate(()=>typeof window.require)).toBe('undefined');expect(await page.evaluate(()=>typeof window.rodaDesktop)).toBe('undefined');
+  await app.evaluate(({dialog})=>{globalThis.__permissionDialogs=0;dialog.showMessageBox=async()=>{globalThis.__permissionDialogs++;return {response:0};};});
+  await page.locator('#voices button').first().click();await expect(page.locator('#call-controls')).toBeVisible();await expect(page.locator('#mic-toggle')).toHaveAttribute('aria-pressed','true');expect(await app.evaluate(()=>globalThis.__permissionDialogs)).toBe(1);
+  await page.locator('#camera-toggle').click();await expect(page.locator('#videos video')).toHaveCount(1);await page.locator('#leave-call').click();
+  await page.locator('#channels button').first().click();
+  const invite=await page.evaluate(async()=>await(await fetch('/api/invites',{method:'POST',headers:{'Content-Type':'application/json','X-Roda-Request':'1'},body:'{}'})).json());
+  const headers={Origin:origin,'X-Roda-Request':'1','Content-Type':'application/json'};
+  const registration=await fetch(origin+'/api/register',{method:'POST',headers,body:JSON.stringify({username:'amigo',name:'Amigo',password:'testing123',invite:invite.invite})});
+  expect(registration.status).toBe(201);headers.Cookie=registration.headers.get('set-cookie').split(';')[0];
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aEioAAAAASUVORK5CYII=','base64');
+  const upload=await(await fetch(origin+'/api/channels/geral/files',{method:'POST',headers:{...headers,'Content-Type':'application/octet-stream','X-File-Name':'print-sem-extensao'},body:png})).json();
+  expect((await fetch(origin+'/api/channels/geral/messages',{method:'POST',headers,body:JSON.stringify({content:'Print do amigo',attachment:upload.id})})).status).toBe(201);
+  await expect(page.locator('.chat-image')).toBeVisible();await expect.poll(()=>page.locator('.chat-image').evaluate(i=>i.naturalWidth)).toBe(1);
+  await page.reload();await page.locator('#channels button').first().click();await expect.poll(()=>page.locator('.chat-image').evaluate(i=>i.naturalWidth)).toBe(1);
+  await page.locator('.chat-image').click();
+  const viewer=page.getByRole('dialog',{name:'Visualizador de imagem'});
+  await expect(viewer).toBeVisible();
+  const location=page.url();
+  await app.evaluate(({session},path)=>{globalThis.__imageDownload='waiting';session.defaultSession.once('will-download',(_event,item)=>{item.setSavePath(path);item.once('done',(_event,state)=>{globalThis.__imageDownload=state;});});},join(userData,'imagem-baixada.png'));
+  await viewer.getByRole('link',{name:'Abrir original / baixar'}).click();
+  await expect.poll(()=>app.evaluate(()=>globalThis.__imageDownload)).toBe('completed');expect(page.url()).toBe(location);
+  await page.keyboard.press('Escape');await expect(viewer).toHaveCount(0);
+  mkdirSync('artifacts/web-midia',{recursive:true});
+  await page.locator('.chat-image').click();await page.screenshot({path:'artifacts/web-midia/imagem-electron.png'});
+  await viewer.getByRole('button',{name:'Fechar imagem'}).click();
+  console.log('PASS: imagem recebida de outra conta aparece inline no Electron, sem extensão e após reabrir.');
+
+  mkdirSync('artifacts',{recursive:true});await page.screenshot({path:'artifacts/05-desktop-linux.png'});console.log('Desktop Linux: conectar, cadastrar, sessão WebSocket, isolamento, consentimento de mídia e captura sintética confirmados.',isolation);
+}finally{if(app)await app.close();await server.close();rmSync(dataDir,{recursive:true,force:true});rmSync(userData,{recursive:true,force:true});}
