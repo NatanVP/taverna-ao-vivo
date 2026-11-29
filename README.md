@@ -150,6 +150,8 @@ As opções vêm de variáveis de ambiente ou de um arquivo `.env` na pasta do p
 
 ## Aplicativos
 
+Baixe o instalador do Windows, o pacote do Linux e o APK do Android na [página de releases](https://github.com/NatanVP/taverna-ao-vivo/releases/latest).
+
 | Onde | Como usar |
 | --- | --- |
 | **Navegador** | Abra o endereço do servidor. Funciona no computador e no celular, com layout próprio para telas pequenas. |
